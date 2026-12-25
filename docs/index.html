@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Do You Get Him Out?</title>
+  <meta name="description" content="How IPL batters get out, compared with what is usual. Built from Cricsheet ball-by-ball data.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4 3v12M8 3v12M12 3v12M3 2h4M9 2h4' stroke='%23c2410c' stroke-width='2'/></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/d3.v7.min.js" defer></script>
+  <script src="js/app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="board">
+    <div class="wrap">
+      <p class="site-name"><a href="./">How Do You Get Him Out?</a></p>
+      <div class="search">
+        <label for="search">Find an IPL batter</label>
+        <input id="search" type="text" role="combobox" placeholder="Try Virat Kohli or Suryakumar"
+               aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list"
+               autocomplete="off" spellcheck="false">
+        <ul id="suggestions" role="listbox" aria-label="Batters" hidden></ul>
+        <p id="search-status" class="visually-hidden" role="status"></p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <noscript>This page needs JavaScript to load the figures.</noscript>
+
+    <section id="landing" hidden>
+      <h1>Most batters get out in much the same way. These ones don’t.</h1>
+      <p class="lede">Nearly two thirds of IPL dismissals are catches, so “he gets caught a lot” says little.
+        This site compares each batter with what is usual and only speaks up when the
+        difference is bigger than luck would easily explain.</p>
+      <ul id="findings" class="findings"></ul>
+      <p id="landing-note" class="quiet"></p>
+    </section>
+
+    <section id="message" hidden>
+      <h1 id="message-title" tabindex="-1"></h1>
+      <p id="message-text" class="lede"></p>
+    </section>
+
+    <article id="batter" hidden>
+      <h1 id="batter-name" tabindex="-1"></h1>
+      <p id="headline" class="headline"></p>
+      <p id="league-summary" class="lede"></p>
+      <p id="career" class="quiet"></p>
+
+      <fieldset class="compare">
+        <legend>Compare him with</legend>
+        <label><input type="radio" name="compare" value="pattern" checked> The usual pattern</label>
+        <label><input type="radio" name="compare" value="league"> The league average</label>
+        <p id="compare-note" class="quiet" aria-live="polite"></p>
+      </fieldset>
+
+      <ul class="key" aria-label="How to read the charts">
+        <li><svg width="34" height="14" aria-hidden="true"><line class="interval" x1="1" x2="33" y1="7" y2="7"/><circle class="dot" cx="17" cy="7" r="5"/></svg> Best estimate and 95% interval</li>
+        <li><svg width="34" height="14" aria-hidden="true" class="stands-out"><line class="interval" x1="1" x2="33" y1="7" y2="7"/><path class="dot" d="M17 0L24 7L17 14L10 7Z"/></svg> <span id="key-stands-out"></span></li>
+        <li><svg width="34" height="14" aria-hidden="true" class="small-sample"><line class="interval" x1="1" x2="33" y1="7" y2="7"/><circle class="dot" cx="17" cy="7" r="5"/></svg> Faded: small sample</li>
+      </ul>
+
+      <div id="panels"></div>
+    </article>
+
+    <section class="method" aria-labelledby="method-title">
+      <h2 id="method-title">How this works</h2>
+
+      <h3>What the numbers mean</h3>
+      <p>An index of 1.0 is average, 1.5 is 50% more often, and 0.5 is half as often. You can compare a batter with:</p>
+      <ul>
+        <li><strong>The usual pattern.</strong> Of his dismissals, what share came this way, and what share would we expect
+          from other regular batters facing the same balls? How good he is overall cancels out, so this shows
+          where he is <em>relatively</em> vulnerable. The headline and the word “unusual” always use this.</li>
+        <li><strong>The league average.</strong> How often he gets out compared with everyone, tailenders included.
+          Good batters tend to be below 1.0.
+          For kinds of dismissal it compares shares, because every dismissal has a kind.</li>
+      </ul>
+      <p>The batter is always left out of his own comparison. Bowler types are compared within the same phase, so
+        facing a lot of spin in the middle overs does not count for or against him.</p>
+
+      <h3>Why the estimates sit close to 1.0</h3>
+      <p>Small samples exaggerate. Someone out lbw three times in five innings probably has no lbw problem. So every batter starts
+        at average and moves away as his record builds up. How far he moves depends on how much batters really
+        differ from each other, which is learned from all of them together. The raw counts are always shown beside the estimate.</p>
+
+      <h3>What counts as unusual</h3>
+      <p>Only a result whose 95% interval leaves out 1.0. <span id="flukes"></span>
+        If nothing passes, the page says so.</p>
+
+      <h3>Limits</h3>
+      <ul>
+        <li>The data says how a batter got out, not why. It has no ball speed, line, length, shot or field.</li>
+        <li>A whole career is treated as one record, so a weakness he has since fixed still counts.</li>
+        <li>Bowlers have one style each, looked up on Wikipedia. <span id="coverage"></span> A few who bowl more than one style are left as unknown.</li>
+        <li>Shortened innings are left out of “when” and “bowler type”, because over 4 of a five-over game is not really the powerplay.</li>
+        <li>Run outs are not credited to bowlers. Retirements, including “retired out”, are not counted as dismissals. Super overs are excluded.</li>
+        <li>Only batters with at least 30 dismissals have a page.</li>
+      </ul>
+
+      <h3>Sources</h3>
+      <p>Ball-by-ball data from <a href="https://cricsheet.org/">Cricsheet</a>, used under the
+        <a href="https://opendatacommons.org/licenses/by/1-0/">Open Data Commons Attribution License</a>. <span id="data-range"></span>
+        Bowling styles come from Wikipedia, and full names from Wikipedia and Wikidata. This is a personal project, not connected with the IPL.</p>
+    </section>
+  </main>
+</body>
+</html>
